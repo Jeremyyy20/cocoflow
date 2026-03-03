@@ -1,0 +1,39 @@
+<div class="space-y-3">
+  <button (click)="showAddForm = !showAddForm" 
+          class="w-full px-4 py-2 text-sm bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2">
+    <span>{{ showAddForm ? '✕ Annuler' : '+ Nouvelle note' }}</span>
+  </button>
+  
+  @if (showAddForm) {
+    <div class="p-4 rounded-lg bg-gray-800/50 border border-gray-700 space-y-3">
+      <input type="text" 
+             [(ngModel)]="newNote.title"
+             placeholder="Titre de la note"
+             class="w-full px-3 py-2 text-sm bg-gray-900 border border-gray-700 rounded text-white placeholder-gray-500">
+      <textarea 
+             [(ngModel)]="newNote.content"
+             placeholder="Contenu de la note..."
+             rows="4"
+             class="w-full px-3 py-2 text-sm bg-gray-900 border border-gray-700 rounded text-white placeholder-gray-500"></textarea>
+      <button (click)="addNote()" 
+              class="w-full px-4 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded transition-colors">
+        Créer la note
+      </button>
+    </div>
+  }
+  
+  <div class="space-y-2">
+    @for (note of notes; track note.id) {
+      <div class="p-3 rounded-lg bg-gray-800/50 border border-gray-700 hover:bg-gray-800 transition-colors">
+        <div class="flex items-start justify-between mb-1">
+          <div class="text-sm font-semibold text-white">📝 {{ note.title }}</div>
+          <button (click)="deleteNote(note.id)" class="text-red-400 hover:text-red-300 text-xs px-2 py-1">🗑️</button>
+        </div>
+        <div class="text-xs text-gray-400 line-clamp-2">{{ note.content.slice(0, 80) }}...</div>
+        <div class="text-xs text-gray-500 mt-2">{{ note.created | date:'short' }}</div>
+      </div>
+    } @empty {
+      <p class="text-sm text-gray-500">Aucune note</p>
+    }
+  </div>
+</div>

@@ -1,0 +1,13 @@
+.integration-list {
+  padding: 1rem;
+}
+.integration-list ul {
+  list-style: none;
+  padding: 0;
+}
+.integration-list li {
+  margin-bottom: 0.5rem;
+  background: #f3f3f3;
+  border-radius: 4px;
+  padding: 0.5rem;
+}

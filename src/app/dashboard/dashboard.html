@@ -1,0 +1,277 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800">
+  <div class="max-w-[1920px] mx-auto p-6">
+    <!-- Hero Section -->
+    <header class="relative rounded-2xl p-8 mb-8 bg-gradient-to-r from-purple-900/30 to-pink-900/30 border border-purple-500/20">
+      <div class="relative z-10">
+        <h1 class="text-5xl font-bold mb-3 text-white bg-clip-text">
+          Dashboard
+        </h1>
+        <p class="text-lg text-gray-300">Vue complète de tes tâches et projets</p>
+      </div>
+    </header>
+
+    <!-- Quick Stats Cards - All Same Size -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <!-- Card Tâches -->
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 hover:border-purple-500/50 transition-all h-full">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm text-gray-400 font-medium">Tâches</span>
+          <span class="text-3xl">✅</span>
+        </div>
+        <div class="text-4xl font-bold text-white mb-2">{{ weeklyStats().tasksCompleted }}</div>
+        <div class="text-sm text-gray-400 mb-4">sur {{ weeklyStats().tasksTotal }} cette semaine</div>
+        <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full transition-all" 
+               [style.width.%]="weeklyStats().completionRate"></div>
+        </div>
+      </div>
+
+      <!-- Card Événements -->
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 hover:border-green-500/50 transition-all h-full cursor-pointer"
+           (click)="selectView('overview')">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm text-gray-400 font-medium">Événements</span>
+          <span class="text-3xl">📅</span>
+        </div>
+        <div class="text-4xl font-bold text-white mb-2">{{ upcomingEventsCount() }}</div>
+        <div class="text-sm text-gray-400 mb-4">
+          @if (upcomingEventsCount() > 0) {
+            à venir cette semaine
+          } @else {
+            Aucun événement
+          }
+        </div>
+        <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-green-500 to-emerald-500 rounded-full transition-all" 
+               [style.width.%]="upcomingEventsCount() > 0 ? 100 : 0"></div>
+        </div>
+      </div>
+
+      <!-- Card Dossiers -->
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 hover:border-orange-500/50 transition-all h-full cursor-pointer"
+           (click)="selectView('folders')">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm text-gray-400 font-medium">Dossiers</span>
+          <span class="text-3xl">📁</span>
+        </div>
+        <div class="text-4xl font-bold text-white mb-2">{{ activeFoldersCount() }}</div>
+        <div class="text-sm text-gray-400 mb-4">
+          @if (activeFoldersCount() > 0) {
+            projets actifs
+          } @else {
+            Aucun dossier
+          }
+        </div>
+        <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all" 
+               [style.width.%]="activeFoldersCount() > 0 ? 100 : 0"></div>
+        </div>
+      </div>
+
+      <!-- Card Notifications -->
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 hover:border-red-500/50 transition-all cursor-pointer h-full"
+           (click)="selectView('notifications')">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm text-gray-400 font-medium">Notifications</span>
+          <span class="text-3xl">🔔</span>
+        </div>
+        <div class="text-4xl font-bold text-white mb-2">{{ unreadNotifications() }}</div>
+        <div class="text-sm text-gray-400 mb-4">
+          @if (unreadNotifications() > 0) {
+            non lues
+          } @else {
+            Tout lu ✓
+          }
+        </div>
+        <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-red-500 to-pink-500 rounded-full transition-all" 
+               [style.width.%]="unreadNotifications() > 0 ? 100 : 0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex gap-2 mb-8 border-b border-gray-700 overflow-x-auto pb-1">
+      <button 
+        [class]="selectedView === 'overview' ? 'px-5 py-3 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 bg-purple-500/10' : 'px-5 py-3 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('overview')">
+        📊 Vue d'ensemble
+      </button>
+      <button 
+        [class]="selectedView === 'analytics' ? 'px-5 py-3 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 bg-purple-500/10' : 'px-5 py-3 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('analytics')">
+        📈 Analytics
+      </button>
+      <button 
+        [class]="selectedView === 'folders' ? 'px-5 py-3 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 bg-purple-500/10' : 'px-5 py-3 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('folders')">
+        📁 Dossiers
+      </button>
+      <button 
+        [class]="selectedView === 'integrations' ? 'px-5 py-3 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 bg-purple-500/10' : 'px-5 py-3 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('integrations')">
+        🔌 Intégrations
+      </button>
+      <button 
+        [class]="selectedView === 'notifications' ? 'px-5 py-3 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 bg-purple-500/10 relative' : 'px-5 py-3 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent relative'"
+        (click)="selectView('notifications')">
+        🔔 Notifications
+        @if (unreadNotifications() > 0) {
+          <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">{{ unreadNotifications()}}</span>
+        }
+      </button>
+      <button 
+        [class]="selectedView === 'notes' ? 'px-5 py-3 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 bg-purple-500/10' : 'px-5 py-3 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('notes')">
+        📝 Notes
+      </button>
+      <button 
+        [class]="selectedView === 'ai-chat' ? 'px-5 py-3 text-sm font-semibold border-b-2 border-purple-500 text-purple-400 bg-purple-500/10' : 'px-5 py-3 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('ai-chat')">
+        🤖 Chat IA
+      </button>
+    </div>
+
+    <!-- Content Views -->
+    @if (selectedView === 'overview') {
+      <!-- Grid Layout - All Cards Same Size -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        
+        <!-- Objectifs  -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 h-full">
+          <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">
+            🎯 Objectifs
+          </h2>
+          @for (goal of goalsProgress(); track goal.label) {
+            <div class="mb-5 last:mb-0">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-gray-300 font-medium">{{ goal.label }}</span>
+                <span class="text-sm font-semibold text-gray-400">{{ goal.value }} / {{ goal.max }}</span>
+              </div>
+              <div class="h-3 bg-gray-700 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" 
+                     [style.width.%]="goal.percentage"
+                     [style.background-color]="goal.color"></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Événements -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 h-full">
+          <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">📅 Événements</h2>
+          <app-event-list></app-event-list>
+        </div>
+
+        <!-- Statistiques par catégorie -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 h-full">
+          <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">
+            📂 Par catégorie
+          </h2>
+          @for (category of weeklyStats().categoriesStats.slice(0, 5); track category.category) {
+            <div class="mb-5 last:mb-0">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-gray-300 font-medium">{{ category.category }}</span>
+                <span class="text-sm font-semibold text-gray-400">{{ category.completed }} / {{ category.total }}</span>
+              </div>
+              <div class="h-3 bg-gray-700 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-500" 
+                     [style.width.%]="category.completionRate"></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Dossiers -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 h-full">
+          <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">📁 Dossiers</h2>
+          <app-folder-list></app-folder-list>
+        </div>
+
+        <!-- Tâches récurrentes -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 h-full">
+          <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">🔄 Tâches récurrentes</h2>
+          <app-recurring-task-list></app-recurring-task-list>
+        </div>
+
+        <!-- Budget -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 h-full">
+          <h2 class="text-xl font-bold text-white mb-5 flex items-center gap-2">💰 Budget</h2>
+          <app-budget-widget></app-budget-widget>
+        </div>
+      </div>
+    }
+
+    @if (selectedView === 'analytics') {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Matrice Eisenhower -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40">
+          <h2 class="text-xl font-bold text-white mb-5">📊 Matrice Eisenhower</h2>
+          <div class="grid grid-cols-2 gap-4">
+            @for (quadrant of eisenhowerQuadrants(); track quadrant.label) {
+              <div class="p-4 rounded-lg border" [style.border-color]="quadrant.color">
+                <h3 class="text-sm font-semibold mb-3" [style.color]="quadrant.color">
+                  {{ quadrant.label }}
+                </h3>
+                <div class="text-2xl font-bold text-white mb-1">{{ quadrant.tasks.length }}</div>
+                <div class="text-xs text-gray-400">tâches</div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Insights IA -->
+        <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40">
+          <h2 class="text-xl font-bold text-white mb-5">💡 Insights & Suggestions</h2>
+          @for (insight of insights().slice(0, 5); track insight.message) {
+            <div class="mb-4 p-4 rounded-lg" [class]="
+              insight.type === 'warning' ? 'bg-orange-900/20 border border-orange-800/50' :
+              insight.type === 'success' ? 'bg-green-900/20 border border-green-800/50' :
+              'bg-blue-900/20 border border-blue-800/50'
+            ">
+              <p class="text-sm" [class]="
+                insight.type === 'warning' ? 'text-orange-300' :
+                insight.type === 'success' ? 'text-green-300' :
+                'text-blue-300'
+              ">{{ insight.message }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (selectedView === 'folders') {
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40">
+        <app-folder-detail></app-folder-detail>
+      </div>
+    }
+
+    @if (selectedView === 'integrations') {
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40">
+        <h2 class="text-2xl font-bold text-white mb-6">🔌 Intégrations</h2>
+        <app-integration-list></app-integration-list>
+      </div>
+    }
+
+    @if (selectedView === 'notifications') {
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40">
+        <h2 class="text-2xl font-bold text-white mb-6">🔔 Notifications</h2>
+        <app-notification-list></app-notification-list>
+      </div>
+    }
+
+    @if (selectedView === 'notes') {
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40">
+        <h2 class="text-2xl font-bold text-white mb-6">📝 Éditeur de Notes</h2>
+        <app-note-editor></app-note-editor>
+      </div>
+    }
+
+    @if (selectedView === 'ai-chat') {
+      <div class="rounded-2xl p-6 border border-gray-700 bg-gray-800/40 min-h-[600px]">
+        <h2 class="text-2xl font-bold text-white mb-6">🤖 Assistant IA</h2>
+        <app-ai-chat></app-ai-chat>
+      </div>
+    }
+  </div>
+</div>

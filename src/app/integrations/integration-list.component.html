@@ -1,0 +1,25 @@
+<div>
+  <!-- Intégration Musicale -->
+  <app-music-integration></app-music-integration>
+
+  <!-- Autres intégrations -->
+  <div class="mt-8">
+    <h3 class="text-xl font-bold text-white mb-4">📊 Autres Intégrations</h3>
+    <div class="space-y-2">
+      @for (integ of integrations; track integ.id) {
+        <div class="p-3 rounded-lg bg-gray-800/50 border border-gray-700 hover:bg-gray-800 transition-colors">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">{{ integ.type === 'google-sheet' ? '📊' : integ.type === 'slack' ? '💬' : '📄' }}</span>
+              <div class="text-sm font-semibold text-white">{{ integ.type }}</div>
+            </div>
+            <span class="text-xs px-2 py-1 rounded" 
+                  [class]="integ.enabled ? 'bg-green-900/50 text-green-300 border border-green-800/50' : 'bg-gray-700 text-gray-400'">{{ integ.enabled ? 'Activée' : 'Désactivée' }}</span>
+          </div>
+        </div>
+      } @empty {
+        <p class="text-sm text-gray-500">Aucune intégration configurée</p>
+      }
+    </div>
+  </div>
+</div>

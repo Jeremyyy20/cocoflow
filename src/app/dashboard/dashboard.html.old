@@ -1,0 +1,668 @@
+<div class="bg-[#0a0a0a]">
+
+  <div class="max-w-[1800px] mx-auto p-5">
+    <!-- Hero Section -->
+    <header class="relative rounded-3xl p-5 mb-6 overflow-hidden">
+      <div class="relative z-10">
+        <h1 class="text-4xl md:text-5xl font-bold mb-2 text-white">
+          Dashboard Analytics
+        </h1>
+        <p class="text-sm md:text-base text-gray-300">Vue complète de ta productivité et tes objectifs</p>
+      </div>
+    </header>
+
+    <!-- Quick Stats Cards - Responsive Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
+      <!-- Card Niveau & XP -->
+      <div class="rounded-2xl p-4 border border-gray-800 bg-gradient-to-br from-purple-900/20 to-purple-800/10 hover:border-purple-500/50 transition-all">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-gray-400 font-medium">Niveau</span>
+          <span class="text-2xl">👑</span>
+        </div>
+        <div class="text-2xl md:text-3xl font-bold text-white mb-1">{{ playerStats().level }}</div>
+        <div class="text-xs text-gray-400">{{ playerStats().xp }} / {{ playerStats().xpToNextLevel }} XP</div>
+        <div class="mt-2 h-1.5 bg-gray-800 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all" 
+               [style.width.%]="getXPPercentage()"></div>
+        </div>
+      </div>
+
+      <!-- Card Taux de complétion -->
+      <div class="rounded-2xl p-4 border border-gray-800 bg-gradient-to-br from-blue-900/20 to-blue-800/10 hover:border-blue-500/50 transition-all">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-gray-400 font-medium">Complétion</span>
+          <span class="text-2xl">📊</span>
+        </div>
+        <div class="text-2xl md:text-3xl font-bold text-white mb-1">{{ weeklyStats().completionRate.toFixed(0) }}%</div>
+        <div class="text-xs text-gray-400">{{ weeklyStats().tasksCompleted }} / {{ weeklyStats().tasksTotal }} tâches</div>
+        <div class="mt-2 h-1.5 bg-gray-800 rounded-full overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full transition-all" 
+               [style.width.%]="weeklyStats().completionRate"></div>
+        </div>
+      </div>
+
+      <!-- Card Productivité -->
+      <div class="rounded-2xl p-4 border border-gray-800 bg-gradient-to-br from-green-900/20 to-green-800/10 hover:border-green-500/50 transition-all">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-gray-400 font-medium">Productivité</span>
+          <span class="text-2xl">🚀</span>
+        </div>
+        <div class="text-2xl md:text-3xl font-bold text-white mb-1">{{ weeklyStats().productivityScore }}</div>
+        <div class="text-xs text-gray-400">Score sur 100</div>
+        <div class="mt-2 h-1.5 bg-gray-800 rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all" 
+               [style.width.%]="weeklyStats().productivityScore"
+               [class]="weeklyStats().productivityScore >= 70 ? 'bg-gradient-to-r from-green-500 to-emerald-500' : 'bg-gradient-to-r from-orange-500 to-red-500'"></div>
+        </div>
+      </div>
+
+      <!-- Card Streak -->
+      <div class="rounded-2xl p-4 border border-gray-800 bg-gradient-to-br from-orange-900/20 to-orange-800/10 hover:border-orange-500/50 transition-all">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-gray-400 font-medium">Streak</span>
+          <span class="text-2xl">🔥</span>
+        </div>
+        <div class="text-2xl md:text-3xl font-bold text-white mb-1">{{ weeklyStats().streak }}</div>
+        <div class="text-xs text-gray-400">
+          @if (weeklyStats().streak > 1) {
+            jours consécutifs
+          } @else if (weeklyStats().streak === 1) {
+            jour
+          } @else {
+            Aucun streak
+          }
+        </div>
+      </div>
+
+      <!-- Card Notifications -->
+      <div class="rounded-2xl p-4 border border-gray-800 bg-gradient-to-br from-red-900/20 to-red-800/10 hover:border-red-500/50 transition-all cursor-pointer"
+           (click)="selectView('notifications')">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs text-gray-400 font-medium">Notifications</span>
+          <span class="text-2xl">🔔</span>
+        </div>
+        <div class="text-2xl md:text-3xl font-bold text-white mb-1">{{ unreadNotifications() }}</div>
+        <div class="text-xs text-gray-400">
+          @if (unreadNotifications() > 0) {
+            non lues
+          } @else {
+            Tout lu ✓
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex gap-2 mb-6 border-b border-gray-800 overflow-x-auto">
+      <button 
+        [class]="selectedView === 'overview' ? 'px-4 py-2.5 text-sm font-medium border-b-2 border-purple-500 text-purple-400' : 'px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('overview')">
+        📊 Vue d'ensemble
+      </button>
+      <button 
+        [class]="selectedView === 'analytics' ? 'px-4 py-2.5 text-sm font-medium border-b-2 border-purple-500 text-purple-400' : 'px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('analytics')">
+        📈 Analytics
+      </button>
+      <button 
+        [class]="selectedView === 'gamification' ? 'px-4 py-2.5 text-sm font-medium border-b-2 border-purple-500 text-purple-400' : 'px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('gamification')">
+        🎮 Gamification
+      </button>
+      <button 
+        [class]="selectedView === 'notifications' ? 'px-4 py-2.5 text-sm font-medium border-b-2 border-purple-500 text-purple-400 relative' : 'px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent relative'"
+        (click)="selectView('notifications')">
+        🔔 Notifications
+        @if (unreadNotifications() > 0) {
+          <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center">{{ unreadNotifications() }}</span>
+        }
+      </button>
+      <button 
+        [class]="selectedView === 'notes' ? 'px-4 py-2.5 text-sm font-medium border-b-2 border-purple-500 text-purple-400' : 'px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('notes')">
+        📝 Éditeur de Notes
+      </button>
+      <button 
+        [class]="selectedView === 'ai-chat' ? 'px-4 py-2.5 text-sm font-medium border-b-2 border-purple-500 text-purple-400' : 'px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white border-b-2 border-transparent'"
+        (click)="selectView('ai-chat')">
+        🤖 Chat IA
+      </button>
+    </div>
+
+    <!-- Vue d'ensemble -->
+    @if (selectedView === 'overview') {
+      <div class="mb-4 p-3 bg-blue-900/20 border border-blue-800/50 rounded-lg">
+        <p class="text-sm text-blue-300">💡 <strong>Astuce :</strong> Tu peux maintenant déplacer les cartes ci-dessous en les faisant glisser (drag & drop) pour réorganiser ton dashboard !</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Objectifs -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            🎯 Objectifs
+          </h2>
+          @for (goal of goalsProgress(); track goal.label) {
+            <div class="mb-4 last:mb-0">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-gray-300">{{ goal.label }}</span>
+                <span class="text-sm font-medium text-gray-400">{{ goal.value }} / {{ goal.max }}</span>
+              </div>
+              <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" 
+                     [style.width.%]="goal.percentage"
+                     [style.background-color]="goal.color"></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Événements -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">📅 Événements</h2>
+          <app-event-list></app-event-list>
+        </div>
+
+        <!-- Statistiques par catégorie -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            📂 Par catégorie
+          </h2>
+          @for (category of weeklyStats().categoriesStats.slice(0, 4); track category.category) {
+            <div class="mb-4 last:mb-0">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-gray-300">{{ category.category }}</span>
+                <span class="text-sm font-medium text-gray-400">{{ category.completed }} / {{ category.total }}</span>
+              </div>
+              <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                <div class="h-full bg-purple-500 rounded-full transition-all duration-500" 
+                     [style.width.%]="category.completionRate"></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Dossiers -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">📁 Dossiers & Projets</h2>
+          <app-folder-list></app-folder-list>
+        </div>
+
+        <!-- Notifications -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">🔔 Rappels & Notifications</h2>
+          <app-notification-list></app-notification-list>
+        </div>
+
+        <!-- Rôles & Permissions -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">👥 Rôles & Permissions</h2>
+          <app-role-list></app-role-list>
+        </div>
+
+        <!-- Tâches récurrentes -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">🔄 Tâches récurrentes</h2>
+          <app-recurring-task-list></app-recurring-task-list>
+        </div>
+
+        <!-- Intégrations -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">🔗 Intégrations (Google Sheets, Excel, Slack)</h2>
+          <app-integration-list></app-integration-list>
+        </div>
+
+        <!-- Notes -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">📝 Prise de notes</h2>
+          <app-note-list></app-note-list>
+        </div>
+
+        <!-- Assistant IA -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">🤖 Assistant IA</h2>
+          <app-ai-widget></app-ai-widget>
+        </div>
+
+        <!-- Budgets -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">💰 Gestion de budget</h2>
+          <app-budget-widget></app-budget-widget>
+        </div>
+
+        <!-- Notes de réunion -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">📋 Notes de réunion (Résumé IA)</h2>
+          <app-meeting-note-list></app-meeting-note-list>
+        </div>
+
+        <!-- Insights -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            💡 Insights
+          </h2>
+          @for (insight of insights(); track $index) {
+            <div class="flex items-start gap-3 p-3 rounded-lg mb-2 last:mb-0"
+                 [class]="insight.type === 'success' ? 'bg-green-900/20 border border-green-800/50' : insight.type === 'warning' ? 'bg-orange-900/20 border border-orange-800/50' : 'bg-blue-900/20 border border-blue-800/50'">
+              <span class="text-xl flex-shrink-0">{{ insight.icon }}</span>
+              <span class="text-sm text-gray-300">{{ insight.message }}</span>
+            </div>
+          }
+        </div>
+
+        <!-- Tâches recommandées -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 lg:col-span-2 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            ⭐ Recommandées aujourd'hui
+          </h2>
+          <div class="space-y-2">
+            @for (task of recommendedTasks(); track task.id) {
+              <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors">
+                <input 
+                  type="checkbox" 
+                  [checked]="task.completed"
+                  (change)="onTaskCompleted(task.id)"
+                  class="w-4 h-4 rounded border-gray-600 text-purple-500 focus:ring-purple-500 focus:ring-offset-gray-900">
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-medium text-white truncate">{{ task.name }}</div>
+                  <div class="flex items-center gap-2 mt-1">
+                    <span class="text-xs px-2 py-0.5 rounded bg-purple-900/50 text-purple-300 border border-purple-800/50">{{ task.category }}</span>
+                    @if (task.priority) {
+                      <span class="text-xs px-2 py-0.5 rounded"
+                            [class]="task.priority === 'High' ? 'bg-red-900/50 text-red-300 border border-red-800/50' : task.priority === 'Medium' ? 'bg-orange-900/50 text-orange-300 border border-orange-800/50' : 'bg-blue-900/50 text-blue-300 border border-blue-800/50'">
+                        {{ task.priority }}
+                      </span>
+                    }
+                    <span class="text-xs text-gray-500">{{ task.time || 'Sans heure' }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Suggestions intelligentes -->
+        <div 
+          draggable="true"
+          (dragstart)="onDragStart($event, $any($event.target))"
+          (dragend)="onDragEnd($event, $any($event.target))"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, $any($event.target))"
+          class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30 lg:col-span-3 cursor-move hover:border-purple-600 transition-all">
+          <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            🤖 Suggestions IA
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            @for (suggestion of smartSuggestions(); track suggestion.id) {
+              <div class="p-4 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors border border-gray-700">
+                <div class="flex items-start gap-3">
+                  <span class="text-2xl flex-shrink-0">{{ suggestion.icon }}</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-medium text-white mb-1">{{ suggestion.title }}</div>
+                    <div class="text-xs text-gray-400">{{ suggestion.description }}</div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Analytics détaillées -->
+    @if (selectedView === 'analytics') {
+      <div class="space-y-6">
+        <!-- Graphique de tendance -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <h2 class="text-lg font-semibold text-white mb-4">📈 Tendance (7 derniers jours)</h2>
+          <div class="flex items-end justify-around gap-2 h-48 px-4">
+            @for (day of completionTrend(); track day.date) {
+              <div class="flex flex-col items-center gap-2 flex-1">
+                <div class="w-full bg-gray-800 rounded-t-lg relative" [style.height]="(day.total > 0 ? (day.completed / day.total) * 100 : 0) + '%'">
+                  <div class="absolute inset-0 bg-gradient-to-t from-purple-500 to-pink-500 rounded-t-lg"></div>
+                </div>
+                <span class="text-xs text-gray-500">{{ day.date.split('-')[2] }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Matrice Eisenhower -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <h2 class="text-lg font-semibold text-white mb-4">🎯 Matrice Eisenhower</h2>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-4 rounded-lg bg-gradient-to-br from-red-900/30 to-red-800/20 border border-red-800/50">
+              <h3 class="text-sm font-semibold text-red-300 mb-2">🔥 Urgent & Important</h3>
+              <div class="text-3xl font-bold text-white mb-1">{{ eisenhowerMatrix().urgentImportant.length }}</div>
+              <p class="text-xs text-red-400">À faire MAINTENANT</p>
+            </div>
+            <div class="p-4 rounded-lg bg-gradient-to-br from-blue-900/30 to-blue-800/20 border border-blue-800/50">
+              <h3 class="text-sm font-semibold text-blue-300 mb-2">📅 Pas urgent mais Important</h3>
+              <div class="text-3xl font-bold text-white mb-1">{{ eisenhowerMatrix().notUrgentImportant.length }}</div>
+              <p class="text-xs text-blue-400">Planifier</p>
+            </div>
+            <div class="p-4 rounded-lg bg-gradient-to-br from-orange-900/30 to-orange-800/20 border border-orange-800/50">
+              <h3 class="text-sm font-semibold text-orange-300 mb-2">⚡ Urgent mais pas Important</h3>
+              <div class="text-3xl font-bold text-white mb-1">{{ eisenhowerMatrix().urgentNotImportant.length }}</div>
+              <p class="text-xs text-orange-400">Déléguer si possible</p>
+            </div>
+            <div class="p-4 rounded-lg bg-gradient-to-br from-green-900/30 to-green-800/20 border border-green-800/50">
+              <h3 class="text-sm font-semibold text-green-300 mb-2">🗑️ Ni urgent ni Important</h3>
+              <div class="text-3xl font-bold text-white mb-1">{{ eisenhowerMatrix().notUrgentNotImportant.length }}</div>
+              <p class="text-xs text-green-400">Éliminer</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Priorisation automatique -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-white">🤖 Priorisation auto</h2>
+            <button 
+              (click)="autoPrioritizeTasks()"
+              class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium transition-colors">
+              Prioriser maintenant
+            </button>
+          </div>
+          <div class="space-y-2">
+            @for (task of prioritizedTasks().slice(0, 10); track task.id) {
+              <div class="p-3 rounded-lg bg-gray-800/50 border border-gray-700">
+                <div class="text-sm font-medium text-white mb-2">{{ task.name }}</div>
+                <div class="flex gap-2 text-xs">
+                  <span class="px-2 py-1 rounded bg-red-900/50 text-red-300 border border-red-800/50">
+                    Urgence: {{ task.urgencyScore }}
+                  </span>
+                  <span class="px-2 py-1 rounded bg-blue-900/50 text-blue-300 border border-blue-800/50">
+                    Importance: {{ task.importanceScore }}
+                  </span>
+                  <span class="px-2 py-1 rounded bg-purple-900/50 text-purple-300 border border-purple-800/50">
+                    Total: {{ task.totalScore }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Gamification -->
+    @if (selectedView === 'gamification') {
+      <div class="space-y-6">
+        <!-- Badges -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <h2 class="text-lg font-semibold text-white mb-4">🏆 Badges débloqués</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            @for (badge of playerStats().badges; track badge.id) {
+              <div class="p-4 rounded-lg text-center transition-all"
+                   [class]="badge.unlocked ? 'bg-gradient-to-br from-yellow-900/30 to-yellow-800/20 border border-yellow-700/50' : 'bg-gray-800/30 border border-gray-700 opacity-40 grayscale'">
+                <div class="text-4xl mb-2">{{ badge.icon }}</div>
+                <div class="text-sm font-medium text-white mb-1">{{ badge.name }}</div>
+                <div class="text-xs text-gray-400 mb-2">{{ badge.description }}</div>
+                @if (badge.unlocked) {
+                  <div class="text-xs text-green-400 font-medium">✓ Débloqué</div>
+                } @else {
+                  <div class="text-xs text-gray-500">🔒 Verrouillé</div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Défis -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <h2 class="text-lg font-semibold text-white mb-4">🎯 Défis hebdomadaires</h2>
+          <div class="space-y-4">
+            @for (challenge of challenges(); track challenge.id) {
+              <div class="p-4 rounded-lg transition-all"
+                   [class]="challenge.completed ? 'bg-gradient-to-br from-green-900/30 to-green-800/20 border border-green-700/50' : 'bg-gray-800/50 border border-gray-700'">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="text-sm font-semibold text-white">{{ challenge.title }}</div>
+                  <div class="text-xs px-3 py-1 rounded-full bg-yellow-900/50 text-yellow-300 border border-yellow-800/50 font-bold">
+                    +{{ challenge.reward }} XP
+                  </div>
+                </div>
+                <div class="text-xs text-gray-400 mb-3">{{ challenge.description }}</div>
+                <div class="flex items-center gap-3">
+                  <div class="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-green-500 to-emerald-500 rounded-full transition-all" 
+                         [style.width.%]="getChallengePercentage(challenge)"></div>
+                  </div>
+                  <div class="text-xs font-medium text-gray-300">{{ challenge.progress }} / {{ challenge.target }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Récompenses -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <h2 class="text-lg font-semibold text-white mb-4">🎁 Récompenses récentes</h2>
+          <div class="space-y-2">
+            @for (reward of playerStats().recentRewards; track reward.id) {
+              <div class="flex items-center gap-3 p-3 rounded-lg bg-gray-800/50">
+                <span class="text-2xl flex-shrink-0">{{ reward.icon }}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-medium text-white">{{ reward.title }}</div>
+                  <div class="text-xs text-gray-400">{{ reward.description }}</div>
+                </div>
+                <div class="text-sm font-bold text-orange-400">+{{ reward.xpGained }} XP</div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Notifications -->
+    @if (selectedView === 'notifications') {
+      <div class="space-y-6">
+        <!-- Liste des notifications -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-white">🔔 Notifications</h2>
+            <button 
+              (click)="markAllNotificationsAsRead()"
+              class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-sm font-medium transition-colors">
+              Tout marquer comme lu
+            </button>
+          </div>
+          <div class="space-y-2">
+            @for (notification of notifications(); track notification.id) {
+              <div class="flex items-start gap-3 p-4 rounded-lg transition-all"
+                   [class]="notification.read ? 'bg-gray-800/30 border border-gray-700' : 'bg-gray-800/70 border-l-4'"             [class.border-orange-500]="notification.type === 'deadline' && !notification.read"
+                   [class.border-blue-500]="notification.type === 'reminder' && !notification.read"
+                   [class.border-green-500]="notification.type === 'achievement' && !notification.read"
+                   [class.border-red-500]="notification.type === 'warning' && !notification.read">
+                <div class="flex-1 min-w-0">
+                  <div class="text-sm font-semibold text-white mb-1">{{ notification.title }}</div>
+                  <div class="text-sm text-gray-300 mb-2">{{ notification.message }}</div>
+                  <div class="text-xs text-gray-500">{{ formatDate(notification.timestamp) }}</div>
+                </div>
+                <div class="flex gap-2 flex-shrink-0">
+                  @if (!notification.read) {
+                    <button 
+                      (click)="markNotificationAsRead(notification.id)"
+                      class="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-300 transition-colors"
+                      title="Marquer comme lu">
+                      ✓
+                    </button>
+                  }
+                  <button 
+                    (click)="deleteNotification(notification.id)"
+                    class="w-8 h-8 flex items-center justify-center rounded-lg bg-gray-700 hover:bg-red-600 text-gray-300 hover:text-white transition-colors"
+                    title="Supprimer">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Paramètres -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <h2 class="text-lg font-semibold text-white mb-4">⚙️ Paramètres</h2>
+          <div class="text-sm text-gray-300">
+            <p class="mb-3">Les notifications sont configurées pour :</p>
+            <ul class="space-y-2 text-gray-400">
+              <li class="flex items-center gap-2">
+                <span class="text-orange-400">📧</span> Rappels 24h, 1h et 15min avant les deadlines
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-blue-400">📋</span> Résumé quotidien à 8h00
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-purple-400">📊</span> Revue hebdomadaire le lundi
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="text-green-400">🔔</span> Notifications navigateur activées
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Intégrations -->
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <h2 class="text-lg font-semibold text-white mb-4">📤 Intégrations & Exports</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <button 
+              (click)="exportTasks('json')"
+              class="p-4 rounded-lg bg-gray-800/50 hover:bg-gray-800 border border-gray-700 hover:border-purple-500 text-white transition-all text-center">
+              <div class="text-2xl mb-2">📄</div>
+              <div class="text-sm font-medium">Exporter JSON</div>
+            </button>
+            <button 
+              (click)="exportTasks('csv')"
+              class="p-4 rounded-lg bg-gray-800/50 hover:bg-gray-800 border border-gray-700 hover:border-green-500 text-white transition-all text-center">
+              <div class="text-2xl mb-2">📊</div>
+              <div class="text-sm font-medium">Exporter CSV</div>
+            </button>
+            <button 
+              (click)="exportTasks('ical')"
+              class="p-4 rounded-lg bg-gray-800/50 hover:bg-gray-800 border border-gray-700 hover:border-blue-500 text-white transition-all text-center">
+              <div class="text-2xl mb-2">📅</div>
+              <div class="text-sm font-medium">Exporter iCal</div>
+            </button>
+            <button 
+              (click)="copyToClipboard()"
+              class="p-4 rounded-lg bg-gray-800/50 hover:bg-gray-800 border border-gray-700 hover:border-orange-500 text-white transition-all text-center">
+              <div class="text-2xl mb-2">📋</div>
+              <div class="text-sm font-medium">Copier Markdown</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Éditeur de Notes -->
+    @if (selectedView === 'notes') {
+      <div class="space-y-6">
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-2xl font-bold text-white mb-2">📝 Éditeur de Notes Avancé</h2>
+              <p class="text-sm text-gray-400">Prends tes cours avec un éditeur de texte riche et puissant</p>
+            </div>
+          </div>
+          <app-note-editor></app-note-editor>
+        </div>
+      </div>
+    }
+
+    <!-- Chat IA -->
+    @if (selectedView === 'ai-chat') {
+      <div class="space-y-6">
+        <div class="rounded-2xl p-6 border border-gray-800 bg-gray-900/30">
+          <div class="mb-6">
+            <h2 class="text-2xl font-bold text-white mb-2">🤖 Assistant IA Conversationnel</h2>
+            <p class="text-sm text-gray-400">Pose tes questions et obtiens des conseils personnalisés pour ta productivité</p>
+          </div>
+          <app-ai-chat></app-ai-chat>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<div class="space-y-2">
+  @for (notif of notifications; track notif.id) {
+    <div class="p-3 rounded-lg transition-colors" 
+         [class]="notif.read ? 'bg-gray-800/30 border border-gray-700' : 'bg-gray-800/70 border-l-4 border-orange-500'">
+      <div class="flex items-start gap-2">
+        <span class="text-lg">{{ notif.type === 'deadline' ? '⏰' : notif.type === 'warning' ? '⚠️' : 'ℹ️' }}</span>
+        <div class="flex-1">
+          <div class="text-sm" [class]="notif.read ? 'text-gray-400' : 'text-white font-medium'">{{ notif.message }}</div>
+          <div class="text-xs text-gray-500 mt-1">{{ notif.date | date:'short' }}</div>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="text-sm text-gray-500">Aucune notification</p>
+  }
+</div>

@@ -1,0 +1,27 @@
+<div class="space-y-2">
+  @for (budget of budgets; track budget.id) {
+    <div class="p-3 rounded-lg bg-gray-800/50 border border-gray-700 hover:bg-gray-800 transition-colors">
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-sm font-semibold text-white">💰 Projet {{ budget.projectId }}</div>
+        <div class="text-xs font-bold" [class]="budget.remaining > budget.total * 0.5 ? 'text-green-400' : budget.remaining > budget.total * 0.2 ? 'text-orange-400' : 'text-red-400'">{{ budget.remaining }}€ restants</div>
+      </div>
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs text-gray-400">
+          <span>Budget total</span>
+          <span>{{ budget.total }}€</span>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400">
+          <span>Dépensé</span>
+          <span>{{ budget.spent }}€</span>
+        </div>
+        <div class="mt-2 h-2 bg-gray-700 rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all" 
+               [style.width.%]="(budget.spent / budget.total) * 100"
+               [class]="budget.spent < budget.total * 0.5 ? 'bg-green-500' : budget.spent < budget.total * 0.8 ? 'bg-orange-500' : 'bg-red-500'"></div>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <p class="text-sm text-gray-500">Aucun budget défini</p>
+  }
+</div>

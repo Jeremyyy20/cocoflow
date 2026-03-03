@@ -1,0 +1,1055 @@
+<!-- Life Planner Main Content -->
+<div class="min-h-screen flex flex-col">
+  <!-- Project-Specific Header (only when viewing a project) -->
+  @if (selectedProjectId) {
+    <div class="max-w-[1800px] mx-auto p-6">
+      <h2 class="text-3xl font-bold text-white mb-4">📁 Projet: {{ currentProjectName }}</h2>
+
+      <!-- Project Info -->
+      @for (progress of taskService.getAllProjectsProgress(); track progress.project.id) {
+        @if (progress.project.id === selectedProjectId) {
+          <div class="mt-4 p-4 rounded-xl border" [style.border-color]="progress.project.color">
+            <h3 class="text-xl font-bold mb-2" [style.color]="progress.project.color">
+              {{ progress.project.name }}
+            </h3>
+            <p class="text-gray-400 mb-2">{{ progress.project.description }}</p>
+
+            <div class="mb-3">
+              <div class="flex justify-between mb-2">
+                <span class="text-sm text-gray-400">Progression</span>
+                <span class="text-sm font-bold" [style.color]="progress.project.color">
+                  {{ progress.progressPercentage }}%
+                </span>
+              </div>
+              <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                <div
+                  class="h-full rounded-full transition-all"
+                  [style.width.%]="progress.progressPercentage"
+                  [style.background-color]="progress.project.color"
+                ></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">
+                {{ progress.completedTasks }}/{{ progress.totalTasks }} tâches •
+                {{ progress.remainingTasks }} restantes
+              </p>
+            </div>
+
+            <div class="flex gap-2">
+              @for (member of progress.project.members; track member) {
+                <span class="px-3 py-1 bg-gray-800 rounded text-sm text-gray-300">{{
+                  member
+                }}</span>
+              }
+            </div>
+          </div>
+        }
+      }
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-3 gap-4 mt-6">
+        <div class="p-4 bg-gray-900 rounded-xl border border-gray-800">
+          <div class="text-2xl font-bold text-purple-500 mb-2">{{ filteredTasks.length }}</div>
+          <div class="text-sm text-gray-400">Tâches dans ce projet</div>
+        </div>
+        <div class="p-4 bg-gray-900 rounded-xl border border-gray-800">
+          <div class="text-2xl font-bold text-green-500 mb-2">{{ completedTasksCount }}</div>
+          <div class="text-sm text-gray-400">Complétées</div>
+        </div>
+        <div class="p-4 bg-gray-900 rounded-xl border border-gray-800">
+          <div class="text-2xl font-bold text-pink-500 mb-2">{{ todayTasks.length }}</div>
+          <div class="text-sm text-gray-400">Aujourd'hui</div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Hero Section -->
+  <header class="relative p-6 mb-6">
+    <div
+      class="absolute inset-0"
+      style="
+        background-image: url('https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGdhbWluZ3xlbnwwfDB8MHx8fDI%3D');
+        background-size: cover;
+        background-position: center;
+      "
+    ></div>
+    <div class="relative z-10">
+      <h1 class="text-6xl font-bold mb-2 text-white flex items-center gap-3">Life Planner</h1>
+      <p class="text-base text-white">Toutes vos pensées en un seul endroit privé.</p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="grid grid-cols-[1fr_400px] gap-6 p-4">
+    <!-- Left Column -->
+    <div class="space-y-6">
+      <!-- Overview Section -->
+      <section class="rounded-2xl p-4 border border-gray-800">
+        <div class="flex items-center gap-3 mb-3">
+          <h2 class="text-lg font-normal text-white flex items-center gap-2">
+            <svg
+              class="w-5 h-5 text-purple-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+              />
+            </svg>
+            — Vue d'ensemble
+          </h2>
+        </div>
+
+        <!-- Search bar -->
+        <div class="mb-4">
+          <div class="relative">
+            <input
+              type="text"
+              [(ngModel)]="searchText"
+              placeholder="Rechercher une tâche..."
+              class="w-full px-4 py-2 pl-10 bg-gray-900/50 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500/50 transition-colors"
+            />
+            <svg
+              class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mb-4 flex-wrap items-center">
+          <button
+            (click)="selectedCategory = null; updateCalendar()"
+            [class]="
+              selectedCategory === null
+                ? 'px-3 py-1.5 rounded-lg text-xs bg-purple-500/20 border border-purple-500 text-purple-300 flex items-center gap-1.5'
+                : 'px-3 py-1.5 rounded-lg text-xs bg-transparent border border-gray-700 text-gray-400 hover:text-white hover:border-gray-500 flex items-center gap-1.5'
+            "
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+              />
+            </svg>
+            Toutes
+          </button>
+          @for (cat of categories; track cat.name) {
+            <button
+              (click)="filterByCategory(cat.name)"
+              [class]="
+                selectedCategory === cat.name
+                  ? 'px-3 py-1.5 rounded-lg text-xs border flex items-center gap-1.5'
+                  : 'px-3 py-1.5 rounded-lg text-xs bg-transparent border border-gray-700 text-gray-400 hover:text-white hover:border-gray-500 flex items-center gap-1.5'
+              "
+              [style.background-color]="
+                selectedCategory === cat.name ? cat.color + '20' : 'transparent'
+              "
+              [style.border-color]="selectedCategory === cat.name ? cat.color : '#374151'"
+              [style.color]="selectedCategory === cat.name ? cat.color : '#9ca3af'"
+            >
+              <span class="w-2 h-2 rounded-full" [style.background-color]="cat.color"></span>
+              {{ cat.label }}
+            </button>
+          }
+        </div>
+
+        <!-- Task Table Header -->
+        <div class="task-grid px-3 py-3 border-b border-gray-800 text-xs text-gray-400 font-medium">
+          <div></div>
+          <div
+            class="flex items-center gap-1 relative cursor-pointer hover:text-purple-500 transition-colors group"
+            (click)="sortByColumn('name')"
+          >
+            <span>📝</span> Nom
+            @if (sortColumn === 'name') {
+              <svg
+                class="w-3 h-3 ml-1"
+                [class.rotate-180]="sortDirection === 'desc'"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 15l7-7 7 7"
+                />
+              </svg>
+            }
+          </div>
+          <div
+            class="flex items-center gap-1 relative cursor-pointer hover:text-purple-500 transition-colors group"
+            (click)="sortByColumn('category')"
+          >
+            <span>🏷</span> Catégorie
+            @if (sortColumn === 'category') {
+              <svg
+                class="w-3 h-3 ml-1"
+                [class.rotate-180]="sortDirection === 'desc'"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 15l7-7 7 7"
+                />
+              </svg>
+            }
+          </div>
+          <div
+            class="flex items-center gap-1 relative cursor-pointer hover:text-purple-500 transition-colors group"
+            (click)="sortByColumn('date')"
+          >
+            <span>📅</span> Date
+            @if (sortColumn === 'date') {
+              <svg
+                class="w-3 h-3 ml-1"
+                [class.rotate-180]="sortDirection === 'desc'"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 15l7-7 7 7"
+                />
+              </svg>
+            }
+          </div>
+          <div
+            class="flex items-center gap-1 relative cursor-pointer hover:text-purple-500 transition-colors group"
+            (click)="sortByColumn('time')"
+          >
+            <span>🕒</span> Heure
+            @if (sortColumn === 'time') {
+              <svg
+                class="w-3 h-3 ml-1"
+                [class.rotate-180]="sortDirection === 'desc'"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 15l7-7 7 7"
+                />
+              </svg>
+            }
+          </div>
+          <div
+            class="flex items-center gap-1 cursor-pointer hover:text-purple-500 transition-colors"
+            (click)="sortByColumn('priority')"
+          >
+            <span>⚠️</span>
+            @if (sortColumn === 'priority') {
+              <svg
+                class="w-3 h-3 ml-1"
+                [class.rotate-180]="sortDirection === 'desc'"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 15l7-7 7 7"
+                />
+              </svg>
+            }
+          </div>
+          <div></div>
+        </div>
+
+        <!-- Task List -->
+        <div class="max-h-96 overflow-y-auto">
+          @for (task of filteredTasks; track $index) {
+            <div
+              class="task-grid px-3 py-2.5 border-b border-gray-800 hover:bg-gray-900/50 transition-colors items-start group"
+            >
+              <div class="flex items-center justify-center">
+                <input
+                  type="checkbox"
+                  [checked]="task.completed"
+                  (change)="toggleTaskAndRefresh(task.id)"
+                  class="w-4 h-4 rounded border-2 border-gray-600 bg-transparent checked:bg-purple-500 checked:border-purple-500 cursor-pointer appearance-none relative after:content-[''] after:absolute after:left-[3px] after:top-0 after:w-1.5 after:h-2.5 after:border-white after:border-r-2 after:border-b-2 after:rotate-45 after:opacity-0 checked:after:opacity-100"
+                />
+              </div>
+              <div class="flex items-center gap-2 min-w-0">
+                <span
+                  class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                  [ngClass]="{
+                    'bg-transparent border border-gray-600': !task.completed,
+                    'bg-purple-500': task.completed,
+                  }"
+                ></span>
+                <label
+                  class="cursor-pointer text-sm break-words"
+                  [class.line-through]="task.completed"
+                  [class.text-gray-500]="task.completed"
+                  >{{ task.name }}</label
+                >
+              </div>
+              <div class="flex items-center overflow-hidden">
+                <span
+                  class="px-2 py-0.5 rounded text-xs inline-flex items-center gap-1 max-w-full"
+                  [style.background-color]="'transparent'"
+                  [style.color]="getCategoryColor(task.category)"
+                >
+                  <span class="text-[10px]">●</span>
+                  <span class="whitespace-nowrap overflow-hidden text-ellipsis">{{
+                    getCategoryLabel(task.category)
+                  }}</span>
+                </span>
+              </div>
+              @if (task.folderId) {
+                <div class="flex items-center overflow-hidden">
+                  <span class="px-2 py-0.5 rounded text-xs text-gray-400 whitespace-nowrap overflow-hidden text-ellipsis">
+                    {{ getFolderName(task.folderId) }}
+                  </span>
+                </div>
+              }
+              <div class="text-gray-400 text-xs whitespace-nowrap overflow-hidden text-ellipsis">
+                {{ formatDateShort(task.date) }}
+              </div>
+              <div class="text-gray-400 text-xs whitespace-nowrap overflow-hidden text-ellipsis">
+                @if (task.time) {
+                  <span>{{ task.time }}</span>
+                } @else {
+                  <span class="text-gray-600">--:--</span>
+                }
+              </div>
+              <div class="flex items-center justify-center">
+                @if (task.priority === 'High') {
+                  <span
+                    class="px-2 py-0.5 rounded text-[10px] font-medium bg-purple-600/30 text-purple-300 whitespace-nowrap"
+                    >Élevée</span
+                  >
+                } @else if (task.priority === 'Medium') {
+                  <span
+                    class="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-600/30 text-blue-300 whitespace-nowrap"
+                    >Moyenne</span
+                  >
+                } @else if (task.priority === 'Low') {
+                  <span
+                    class="px-2 py-0.5 rounded text-[10px] font-medium bg-green-600/30 text-green-300 whitespace-nowrap"
+                    >Faible</span
+                  >
+                }
+              </div>
+              <div class="flex items-center justify-center gap-1">
+                <button
+                  (click)="editTask(task)"
+                  class="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-purple-500 transition-all"
+                  title="Modifier"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                    />
+                  </svg>
+                </button>
+                <button
+                  (click)="deleteTaskAndRefresh(task.id)"
+                  class="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-red-400 transition-all"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Footer buttons -->
+        <div class="flex gap-2 mt-3 px-3">
+          <button
+            (click)="openNewTaskModal()"
+            class="text-gray-500 hover:text-gray-300 text-xs flex items-center gap-1"
+          >
+            <span>+</span> Charger plus ...
+          </button>
+        </div>
+
+        <div class="mt-2 px-3">
+          <button
+            (click)="openNewTaskModal()"
+            class="text-gray-500 hover:text-gray-300 text-xs flex items-center gap-1.5 transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            Nouveau
+          </button>
+        </div>
+      </section>
+
+      <!-- Projects Section -->
+      <section class="rounded-2xl p-6 border border-gray-800">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-normal text-white flex items-center gap-2">
+            <svg
+              class="w-5 h-5 text-purple-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+              />
+            </svg>
+            — Projets
+          </h2>
+          <button
+            (click)="openProjectModal()"
+            class="text-gray-500 hover:text-gray-300 text-xs flex items-center gap-1.5 transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            Nouveau Projet
+          </button>
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="grid grid-cols-2 gap-4">
+          @for (
+            projectProgress of taskService.getAllProjectsProgress();
+            track projectProgress.project.id
+          ) {
+            <div
+              class="p-4 rounded-lg border transition-all hover:border-gray-600"
+              [style.border-color]="projectProgress.project.color + '40'"
+              [style.background-color]="projectProgress.project.color + '10'"
+            >
+              <div class="flex items-start justify-between mb-3">
+                <div class="flex-1">
+                  <h3 class="font-medium text-white mb-1">{{ projectProgress.project.name }}</h3>
+                  <p class="text-xs text-gray-400">{{ projectProgress.project.description }}</p>
+                </div>
+                <div class="flex gap-1">
+                  <button
+                    (click)="editProject(projectProgress.project.id)"
+                    class="p-1 hover:bg-gray-800 rounded transition-colors"
+                    title="Éditer"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    (click)="deleteProject(projectProgress.project.id)"
+                    class="p-1 hover:bg-red-500/20 rounded transition-colors"
+                    title="Supprimer"
+                  >
+                    <svg
+                      class="w-3.5 h-3.5 text-red-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="mb-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs text-gray-400">Progression</span>
+                  <span class="text-xs font-medium" [style.color]="projectProgress.project.color">
+                    {{ projectProgress.progressPercentage }}%
+                  </span>
+                </div>
+                <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-300"
+                    [style.width.%]="projectProgress.progressPercentage"
+                    [style.background-color]="projectProgress.project.color"
+                  ></div>
+                </div>
+                <div class="flex items-center gap-3 mt-1 text-xs text-gray-500">
+                  <span
+                    >{{ projectProgress.completedTasks }}/{{
+                      projectProgress.totalTasks
+                    }}
+                    tâches</span
+                  >
+                  @if (projectProgress.remainingTasks > 0) {
+                    <span>• {{ projectProgress.remainingTasks }} restantes</span>
+                  }
+                </div>
+              </div>
+
+              <!-- Members -->
+              @if (projectProgress.project.members.length > 0) {
+                <div class="flex items-center gap-2">
+                  <svg
+                    class="w-3.5 h-3.5 text-gray-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                    />
+                  </svg>
+                  <div class="flex flex-wrap gap-1">
+                    @for (member of projectProgress.project.members; track member) {
+                      <span class="px-2 py-0.5 bg-gray-800 rounded text-xs text-gray-300">
+                        {{ member }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          @if (taskService.projects().length === 0) {
+            <div class="col-span-2 text-center py-8 text-gray-500">
+              <svg
+                class="w-12 h-12 mx-auto mb-2 opacity-40"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+                />
+              </svg>
+              <p class="text-sm">Aucun projet. Créez-en un !</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Calendar Section -->
+      <section class="rounded-2xl p-8 border border-gray-800">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-semibold flex items-center gap-2">
+            <svg
+              class="w-7 h-7 text-purple-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            Calendrier
+          </h2>
+          <div class="flex gap-2">
+            <button
+              class="px-4 py-2 rounded-lg text-sm bg-purple-500/30 border border-purple-500 text-white"
+            >
+              Tâches
+            </button>
+            <button
+              class="px-4 py-2 rounded-lg text-sm bg-transparent border border-gray-700 text-gray-400"
+            >
+              Journal
+            </button>
+            <button
+              class="px-4 py-2 rounded-lg text-sm bg-transparent border border-gray-700 text-gray-400"
+            >
+              Habitudes
+            </button>
+            <span class="text-gray-500 text-sm py-2">2 de plus...</span>
+          </div>
+        </div>
+
+        <!-- Calendar Controls -->
+        <div class="flex items-center gap-4 mb-6">
+          <button
+            (click)="previousMonth()"
+            class="flex items-center justify-center px-3 py-2 rounded-lg hover:bg-gray-700"
+          >
+            <span class="material-symbols-outlined  w-6 h-6 leading-none"> arrow_back_ios_new </span>
+          </button>
+          <h3 class="flex-1 text-xl font-semibold text-center capitalize">
+            {{ currentMonthName }} {{ currentYear }}
+          </h3>
+          <button
+            (click)="nextMonth()"
+            class="flex items-center justify-center px-3 py-2 rounded-lg hover:bg-gray-700"
+          >
+            <span class="material-symbols-outlined w-6 h-6 leading-none"
+              >arrow_forward_ios</span
+            >
+          </button>
+          <button
+            (click)="goToToday()"
+            class="px-4 py-2 border border-gray-700 rounded-lg hover:bg-gray-700"
+          >
+            Aujourd'hui
+          </button>
+          <button
+            class="px-4 py-2 border border-gray-700 rounded-lg hover:bg-gray-700 flex items-center gap-2 transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+              />
+            </svg>
+            Ouvrir dans Calendrier
+          </button>
+        </div>
+
+        <!-- Calendar Grid -->
+        <div class="grid grid-cols-7 gap-2">
+          @for (day of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']; track day) {
+            <div class="text-center py-3 text-gray-500 font-semibold text-sm">{{ day }}</div>
+          }
+          @for (day of calendarDays; track day.date) {
+            <div
+              (click)="selectDay(day)"
+              (dblclick)="onDayDoubleClick(day)"
+              class="border rounded-xl p-3 min-h-[120px] cursor-pointer hover:bg-gray-900 transition-all"
+              [ngClass]="{
+                'opacity-30': !day.isCurrentMonth,
+                'border-2 border-pink-500 bg-pink-500/10': day.isToday,
+                'border-2 border-purple-500 bg-purple-500/10':
+                  selectedDay === day.date && !day.isToday,
+                'border-gray-800 hover:border-gray-700': selectedDay !== day.date && !day.isToday,
+              }"
+            >
+              <div class="text-lg font-semibold mb-2">{{ day.day }}</div>
+              @for (task of day.tasks; track $index) {
+                <div
+                  (dblclick)="editTask(task); $event.stopPropagation()"
+                  class="px-2 py-1 rounded text-xs mt-1 flex items-center gap-1 relative cursor-pointer hover:ring-2 hover:ring-white/20 transition-all"
+                  [style.background-color]="getCategoryColor(task.category) + '30'"
+                  [style.color]="task.completed ? '#9ca3af' : getCategoryColor(task.category)"
+                  [class.line-through]="task.completed"
+                  [title]="'Double-clic pour éditer: ' + task.name"
+                >
+                  <span class="text-[6px]">●</span>
+                  <span class="truncate">{{ task.name }}</span>
+                  @if (task.completed) {
+                    <span class="ml-auto text-green-500 text-[10px]">✓</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="space-y-6">
+      <!-- Spotify Widget -->
+      <div class="rounded-2xl p-6 border border-gray-800">
+        <div class="text-gray-400 mb-4 text-sm">— En cours de lecture</div>
+
+        <!-- Current Track -->
+        <div class="flex gap-4 mb-5">
+          <div
+            class="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center text-3xl"
+          >
+            🎵
+          </div>
+          <div class="flex-1">
+            <h4 class="text-lg font-semibold mb-1">{{ spotifyService.currentTrack().name }}</h4>
+            <p class="text-gray-400 text-sm mb-2">{{ spotifyService.currentTrack().artist }}</p>
+            <div class="flex items-center gap-1 text-green-500 text-xs">
+              <span>🎵</span> Sauvegarder sur Spotify
+            </div>
+          </div>
+          <button
+            (click)="spotifyService.togglePlay()"
+            class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center hover:scale-110 transition-transform"
+          >
+            @if (spotifyService.playing()) {
+              <span class="text-xl">⏸</span>
+            } @else {
+              <span class="text-xl">▶</span>
+            }
+          </button>
+        </div>
+
+        <!-- Playlist -->
+        <div class="border-t border-gray-800 pt-4 space-y-3">
+          @for (track of spotifyService.playlist; track track.name) {
+            <div
+              (click)="spotifyService.playTrack(track)"
+              class="flex items-center gap-3 cursor-pointer hover:text-purple-500 transition-colors"
+            >
+              <span class="text-purple-500">🎵</span>
+              <span class="flex-1 text-sm">{{ track.name }}</span>
+              <span class="text-gray-500 text-xs">{{ track.duration }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Upcoming Widget -->
+      <div class="rounded-2xl p-6 border border-gray-800">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-semibold flex items-center gap-2">
+            <svg
+              class="w-4 h-4 text-purple-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            — À venir
+          </h3>
+          <button
+            (click)="showCategoryManager = !showCategoryManager"
+            class="px-3 py-1 text-xs bg-transparent border border-gray-700 rounded-lg hover:bg-gray-800 flex items-center gap-1.5 transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Hourly Schedule for Selected Day -->
+        @if (selectedDay) {
+          <div class="mb-6 p-4 bg-gray-900/50 rounded-lg border border-gray-800">
+            <h4 class="text-sm font-semibold mb-3 text-purple-500">
+              📅 {{ formatDate(selectedDay) }}
+            </h4>
+            @if (getHourlySchedule().length === 0) {
+              <p class="text-xs text-gray-500">Aucune tâche planifiée</p>
+            } @else {
+              <div class="space-y-2 max-h-64 overflow-y-auto">
+                @for (slot of getHourlySchedule(); track slot.hour) {
+                  <div
+                    class="border-l-2 pl-3 py-1"
+                    [style.border-color]="getCategoryColor(slot.tasks[0].category)"
+                  >
+                    <div class="text-xs font-semibold text-gray-400 mb-1">{{ slot.hour }}</div>
+                    @for (task of slot.tasks; track $index) {
+                      <div class="flex items-center gap-2 text-sm group">
+                        <input
+                          type="checkbox"
+                          [checked]="task.completed"
+                          (change)="toggleTaskAndRefresh(task.id)"
+                          class="w-3 h-3 accent-purple-500"
+                        />
+                        <span
+                          class="flex-1 truncate"
+                          [class.line-through]="task.completed"
+                          [class.text-gray-500]="task.completed"
+                        >
+                          {{ task.name }}
+                        </span>
+                        <span
+                          class="text-[8px] px-1.5 py-0.5 rounded"
+                          [style.background-color]="getCategoryColor(task.category) + '30'"
+                          [style.color]="getCategoryColor(task.category)"
+                        >
+                          {{ getCategoryLabel(task.category) }}
+                        </span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Today -->
+        <div class="mb-6">
+          <h4 class="flex items-center gap-2 mb-3 text-gray-400 text-sm">
+            <svg
+              class="w-4 h-4 text-purple-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            Aujourd'hui
+          </h4>
+          @for (task of todayTasks; track $index) {
+            <div class="flex items-center gap-3 py-2 group">
+              <input
+                type="checkbox"
+                [checked]="task.completed"
+                (change)="toggleTaskAndRefresh(task.id)"
+                class="w-4 h-4 accent-purple-500"
+              />
+              <div class="flex-1">
+                <label
+                  class="cursor-pointer text-sm"
+                  [class.line-through]="task.completed"
+                  [class.text-gray-500]="task.completed"
+                  >{{ task.name }}</label
+                >
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span
+                    class="text-[10px] px-1.5 py-0.5 rounded"
+                    [style.background-color]="getCategoryColor(task.category) + '30'"
+                    [style.color]="getCategoryColor(task.category)"
+                  >
+                    {{ getCategoryLabel(task.category) }}
+                  </span>
+                  @if (task.time) {
+                    <span class="text-xs text-gray-500">🕒 {{ task.time }}</span>
+                  }
+                </div>
+              </div>
+              @if (task.priority === 'High') {
+                <span class="px-2 py-1 text-xs bg-red-500/20 text-red-400 rounded">High</span>
+              }
+              <button
+                (click)="deleteTaskAndRefresh(task.id)"
+                class="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-red-400 transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Tomorrow -->
+        <div class="mb-6">
+          <h4 class="flex items-center gap-2 mb-3 text-gray-400 text-sm">
+            <svg
+              class="w-4 h-4 text-pink-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            Demain
+            <span class="px-2 py-0.5 text-xs bg-purple-500/30 rounded-full">{{
+              tomorrowTasks.length
+            }}</span>
+          </h4>
+          @for (task of tomorrowTasks.slice(0, 2); track $index) {
+            <div class="flex items-center gap-3 py-2 group">
+              <input
+                type="checkbox"
+                [checked]="task.completed"
+                (change)="toggleTaskAndRefresh(task.id)"
+                class="w-4 h-4 accent-purple-500"
+              />
+              <div class="flex-1">
+                <label
+                  class="cursor-pointer text-sm"
+                  [class.line-through]="task.completed"
+                  [class.text-gray-500]="task.completed"
+                  >{{ task.name }}</label
+                >
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span
+                    class="text-[10px] px-1.5 py-0.5 rounded"
+                    [style.background-color]="getCategoryColor(task.category) + '30'"
+                    [style.color]="getCategoryColor(task.category)"
+                  >
+                    {{ getCategoryLabel(task.category) }}
+                  </span>
+                  @if (task.time) {
+                    <span class="text-xs text-gray-500">🕒 {{ task.time }}</span>
+                  }
+                </div>
+              </div>
+              @if (task.priority === 'High') {
+                <span class="px-2 py-1 text-xs bg-red-500/20 text-red-400 rounded">Élevée</span>
+              }
+              <button
+                (click)="deleteTaskAndRefresh(task.id)"
+                class="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-red-400 transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          }
+          @if (tomorrowTasks.length > 2) {
+            <a href="#" class="text-purple-500 text-xs">{{ tomorrowTasks.length - 2 }} de plus</a>
+          }
+        </div>
+
+        <!-- Next 7 Days -->
+        <div>
+          <h4 class="flex items-center gap-2 mb-3 text-gray-400 text-sm">
+            <svg
+              class="w-4 h-4 text-blue-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            7 prochains jours
+          </h4>
+          @for (task of next7DaysTasks.slice(0, 5); track $index) {
+            <div class="flex items-center gap-3 py-2 group">
+              <input
+                type="checkbox"
+                [checked]="task.completed"
+                (change)="toggleTaskAndRefresh(task.id)"
+                class="w-4 h-4 accent-purple-500"
+              />
+              <div class="flex-1">
+                <label
+                  class="cursor-pointer text-sm"
+                  [class.line-through]="task.completed"
+                  [class.text-gray-500]="task.completed"
+                  >{{ task.name }}</label
+                >
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span
+                    class="text-[10px] px-1.5 py-0.5 rounded"
+                    [style.background-color]="getCategoryColor(task.category) + '30'"
+                    [style.color]="getCategoryColor(task.category)"
+                  >
+                    {{ getCategoryLabel(task.category) }}
+                  </span>
+                  <span class="text-xs text-gray-500">{{ formatDate(task.date) }}</span>
+                </div>
+              </div>
+              @if (task.priority === 'High') {
+                <span class="px-2 py-1 text-xs bg-red-500/20 text-red-400 rounded">High</span>
+              }
+              <button
+                (click)="deleteTaskAndRefresh(task.id)"
+                class="opacity-0 group-hover:opacity-100 text-gray-500 hover:text-red-400 transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          }
+          @if (next7DaysTasks.length > 5) {
+            <a href="#" class="text-purple-500 text-xs block mt-2">3 groupes cachés</a>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

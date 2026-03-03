@@ -1,0 +1,87 @@
+<nav class="sticky top-0 z-50 bg-gray-900/98 backdrop-blur-md border-b border-gray-800 shadow-lg">
+  <div class="max-w-[1920px] mx-auto px-6 py-3">
+    <div class="flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center gap-4">
+        <img src="/logo/cocoflow_logo_rgb.png" alt="Life Planner" class="h-10 w-auto">
+        <span class="text-white text-xl font-bold hidden md:block">Life Planner</span>
+      </div>
+
+      <!-- Navigation intelligente -->
+      <div class="flex items-center gap-2">
+        <a
+          routerLink="/"
+          routerLinkActive="bg-gradient-to-r from-purple-600/30 to-pink-600/30 border-purple-500 text-white shadow-lg shadow-purple-500/20"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400 hover:text-white hover:bg-gray-800/50 hover:border-gray-700 flex items-center gap-2">
+          <span>📝</span>
+          <span class="hidden sm:inline">Planner</span>
+        </a>
+
+        <a
+          routerLink="/dashboard"
+          routerLinkActive="bg-gradient-to-r from-purple-600/30 to-pink-600/30 border-purple-500 text-white shadow-lg shadow-purple-500/20"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400 hover:text-white hover:bg-gray-800/50 hover:border-gray-700 flex items-center gap-2">
+          <span>📊</span>
+          <span class="hidden sm:inline">Dashboard</span>
+        </a>
+
+        <!-- Lien direct vers l'éditeur de notes -->
+        <a
+          [routerLink]="['/dashboard']"
+          [queryParams]="{ view: 'notes' }"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400 hover:text-white hover:bg-gray-800/50 hover:border-gray-700 flex items-center gap-2">
+          <span>✏️</span>
+          <span class="hidden sm:inline">Notes</span>
+        </a>
+
+        <!-- Lien direct vers le chat IA -->
+        <a
+          [routerLink]="['/dashboard']"
+          [queryParams]="{ view: 'ai-chat' }"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400 hover:text-white hover:bg-gray-800/50 hover:border-gray-700 flex items-center gap-2">
+          <span>🤖</span>
+          <span class="hidden sm:inline">Chat IA</span>
+        </a>
+
+        <!-- Lien direct vers les dossiers -->
+        <a
+          [routerLink]="['/dashboard']"
+          [queryParams]="{ view: 'folders' }"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400 hover:text-white hover:bg-gray-800/50 hover:border-gray-700 flex items-center gap-2">
+          <span>📁</span>
+          <span class="hidden sm:inline">Dossiers</span>
+        </a>
+
+        <!-- Lien direct vers les intégrations -->
+        <a
+          [routerLink]="['/dashboard']"
+          [queryParams]="{ view: 'integrations' }"
+          class="px-4 py-2.5 rounded-lg text-sm font-medium transition-all border border-transparent text-gray-400 hover:text-white hover:bg-gray-800/50 hover:border-gray-700 flex items-center gap-2">
+          <span>🔌</span>
+          <span class="hidden sm:inline">Intégrations</span>
+        </a>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3">
+        <!-- Sélecteur de thème -->
+        <app-theme-selector></app-theme-selector>
+
+        <!-- Notifications -->
+        <button class="relative p-2 text-gray-400 hover:text-white transition-colors" title="Notifications">
+          <span class="text-xl">🔔</span>
+          <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">3</span>
+        </button>
+
+        <!-- Profil utilisateur -->
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-800/50 rounded-full border border-gray-700">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-sm font-bold text-white">
+            U
+          </div>
+          <span class="text-sm text-gray-300 hidden md:block">Utilisateur</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

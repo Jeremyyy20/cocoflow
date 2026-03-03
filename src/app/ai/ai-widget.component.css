@@ -1,0 +1,10 @@
+.ai-widget {
+  padding: 1rem;
+}
+.ai-widget input, .ai-widget textarea {
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.ai-widget button {
+  margin-bottom: 0.5rem;
+}

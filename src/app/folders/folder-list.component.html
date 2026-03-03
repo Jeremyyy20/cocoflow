@@ -1,0 +1,48 @@
+<div class="space-y-3">
+  <button (click)="showAddForm = !showAddForm" 
+          class="w-full px-4 py-2 text-sm bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2">
+    <span>{{ showAddForm ? '✕ Annuler' : '+ Nouveau dossier' }}</span>
+  </button>
+  
+  @if (showAddForm) {
+    <div class="p-4 rounded-lg bg-gray-800/50 border border-gray-700 space-y-3">
+      <input type="text" 
+             [(ngModel)]="newFolder.name"
+             placeholder="Nom du dossier"
+             class="w-full px-3 py-2 text-sm bg-gray-900 border border-gray-700 rounded text-white placeholder-gray-500">
+      <textarea 
+             [(ngModel)]="newFolder.description"
+             placeholder="Description (optionnel)"
+             rows="2"
+             class="w-full px-3 py-2 text-sm bg-gray-900 border border-gray-700 rounded text-white placeholder-gray-500"></textarea>
+      <input type="number" 
+             [(ngModel)]="newFolder.budget"
+             placeholder="Budget (optionnel)"
+             class="w-full px-3 py-2 text-sm bg-gray-900 border border-gray-700 rounded text-white placeholder-gray-500">
+      <button (click)="addFolder()" 
+              class="w-full px-4 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded transition-colors">
+        Créer le dossier
+      </button>
+    </div>
+  }
+  
+  <div class="space-y-2">
+    @for (folder of folders; track folder.id) {
+      <div class="p-3 rounded-lg bg-gray-800/50 border border-gray-700 hover:bg-gray-800 transition-colors">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm font-semibold text-white">📁 {{ folder.name }}</div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs px-2 py-1 rounded bg-blue-900/50 text-blue-300 border border-blue-800/50">{{ folder.tasks.length }} tâches</span>
+            <button (click)="deleteFolder(folder.id)" class="text-red-400 hover:text-red-300 text-xs px-2 py-1">🗑️</button>
+          </div>
+        </div>
+        @if (folder.description) {
+          <div class="text-xs text-gray-400 mb-2">{{ folder.description }}</div>
+        }
+        <div class="text-xs text-gray-500">{{ folder.members.length }} membres</div>
+      </div>
+    } @empty {
+      <p class="text-sm text-gray-500">Aucun dossier créé</p>
+    }
+  </div>
+</div>
